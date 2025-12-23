@@ -1,4 +1,4 @@
-#include "socket.hh"
+#include "tcp_sponge_socket.hh"
 #include "util.hh"
 
 #include <cstdlib>
@@ -7,18 +7,31 @@
 using namespace std;
 
 void get_URL(const string &host, const string &path) {
-    // Your code here.
-
-    // You will need to connect to the "http" service on
-    // the computer whose name is in the "host" string,
-    // then request the URL path given in the "path" string.
-
-    // Then you'll need to print out everything the server sends back,
-    // (not just one call to read() -- everything) until you reach
-    // the "eof" (end of file).
+  
 
     cerr << "Function called: get_URL(" << host << ", " << path << ").\n";
+    FullStackSocket Socket = FullStackSocket() ;
+    Address address=Address(host,"http");
+    Socket.connect(address);
+    //    每行以 "\r
+    //    Connection: close 必须包含
+    //    请求头和请求体之间有一个空行，也是 "\r
+
+    string request = "GET " + path + " HTTP/1.1\r\n";
+    request += "Host: " + host + "\r\n";
+    request += "Connection: close\r\n";
+    request += "\r\n"; 
+   
+    
+    //    TCPSocket 继承自 FileDescriptor，有 write 方法
+    Socket.write(request);
+    while(!(Socket.eof())){
+       string out_string = Socket.read();
+       cout << out_string;
+    }
+    Socket.close();
     cerr << "Warning: get_URL() has not been implemented yet.\n";
+    Socket.wait_until_closed();
 }
 
 int main(int argc, char *argv[]) {

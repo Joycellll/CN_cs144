@@ -10,6 +10,11 @@
 //! and then no more bytes can be written.
 class ByteStream {
   private:
+     std::size_t capacity_;
+     std::string data_;
+     bool input_ended_;
+     std::size_t bytes_written_count_ ;
+     std::size_t bytes_read_count_ ;
     // Your code here -- add private members as necessary.
 
     // Hint: This doesn't need to be a sophisticated data structure at

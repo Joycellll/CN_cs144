@@ -21,14 +21,22 @@ class TCPConnection {
     //! in case the remote TCPConnection doesn't know we've received its whole stream?
     bool _linger_after_streams_finish{true};
     bool _is_active{true};
-
+    size_t _time_since_last_segment_received_ms = 0; // 记录自上次收到报文以来经过的时间
+    bool _rst_sent = false; // 标记是否已发送 RST
+    bool _end = false;
+    size_t _time_after_end = 0;
+    bool _fin_received = false;
+    bool _syn_received = false;
   public:
     //! \name "Input" interface for the writer
     //!@{
 
     //! \brief Initiate a connection by sending a SYN segment
     void connect();
-
+    void send_segments();
+    void send_rst_segment();
+    bool check_connection_should_end(const size_t ms_since_last_tick);
+   
     //! \brief Write data to the outbound byte stream, and send it over TCP if possible
     //! \returns the number of bytes from `data` that were actually written.
     size_t write(const std::string &data);

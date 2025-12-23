@@ -19,8 +19,11 @@ class TCPReceiver {
 
     //! The maximum number of bytes we'll store.
     size_t _capacity;
-
+    WrappingInt32 _isn =  static_cast<WrappingInt32>(0) ; // 保存初始序列号
+   
+    bool _fin_received = false;
   public:
+   bool _isn_set = false;
     //! \brief Construct a TCP receiver
     //!
     //! \param capacity the maximum number of bytes that the receiver will

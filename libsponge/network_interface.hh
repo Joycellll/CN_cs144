@@ -7,6 +7,8 @@
 
 #include <optional>
 #include <queue>
+#include <map> // <-- 确保添加了这一行
+#include <utility> // 用于 std::pair
 
 //! \brief A "network interface" that connects IP (the internet layer, or network layer)
 //! with Ethernet (the network access layer, or link layer).
@@ -39,6 +41,14 @@ class NetworkInterface {
 
     //! outbound queue of Ethernet frames that the NetworkInterface wants sent
     std::queue<EthernetFrame> _frames_out{};
+    //IP->MAC->time
+    std::map<uint32_t,std::pair<EthernetAddress,size_t >> ARP_Map;
+    //IP->waiting 
+    std::map<uint32_t, std::queue<InternetDatagram>> _pending_datagrams;
+    //IP->time
+    std::map<uint32_t,size_t>_arp_request_timers;
+    static constexpr size_t ARP_CACHE_TIMEOUT_MS = 30000; // 30 seconds
+    static constexpr size_t ARP_REQUEST_TIMEOUT_MS = 5000; // 5 seconds
 
   public:
     //! \brief Construct a network interface with given Ethernet (network-access-layer) and IP (internet-layer) addresses

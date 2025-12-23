@@ -29,10 +29,22 @@ class TCPSender {
     //! outgoing stream of bytes that have not yet been sent
     ByteStream _stream;
 
+    uint64_t _last_ackno_received{0}; // 用于跟踪上一个收到的ACK号
+    unsigned int _duplicate_ack_count{0}; // 用于计算重复ACK的次数
+
     //! the (absolute) sequence number for the next byte to be sent
     uint64_t _next_seqno{0};
 
+    uint64_t _ackno = 0 ;
+    uint16_t _window_size =0;
+  
+    std::deque<std::pair<TCPSegment, uint64_t>> _segments_in_flight ;
+    unsigned int _retransmission_timer_ms = 0;
+    unsigned int _current_retransmission_timeout = 0; 
+    unsigned int _consecutive_retransmissions_count = 0; 
+    bool _timer_running = false;
   public:
+    bool _fin_sent = false;
     //! Initialize a TCPSender
     TCPSender(const size_t capacity = TCPConfig::DEFAULT_CAPACITY,
               const uint16_t retx_timeout = TCPConfig::TIMEOUT_DFLT,
@@ -55,7 +67,7 @@ class TCPSender {
 
     //! \brief create and send segments to fill as much of the window as possible
     void fill_window();
-
+    void send_and_track_segment(TCPSegment& seg);
     //! \brief Notifies the TCPSender of the passage of time
     void tick(const size_t ms_since_last_tick);
     //!@}

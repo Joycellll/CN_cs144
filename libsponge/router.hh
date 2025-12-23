@@ -49,14 +49,22 @@ class Router {
     //! datagram's destination address.
     void route_one_datagram(InternetDatagram &dgram);
 
+    struct RouteEntry{
+       uint32_t route_prefix;
+       uint8_t prefix_length;
+       std::optional <Address> next_hop;
+       size_t interface_num;
+    };
+    std::vector<RouteEntry> _routing_table{};
   public:
     //! Add an interface to the router
     //! \param[in] interface an already-constructed network interface
     //! \returns The index of the interface after it has been added to the router
-    size_t add_interface(AsyncNetworkInterface &&interface) {
+        size_t add_interface(AsyncNetworkInterface &&interface) {
         _interfaces.push_back(std::move(interface));
         return _interfaces.size() - 1;
     }
+    Router() = default; // Explicitly default the constructor
 
     //! Access an interface by index
     AsyncNetworkInterface &interface(const size_t N) { return _interfaces.at(N); }
